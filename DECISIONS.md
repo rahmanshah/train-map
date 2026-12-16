@@ -30,5 +30,5 @@
 ## Numbers for the demo
 - Time from kickoff to first working map:
 - Number of agents run in parallel: 4 (plus QA after the first merge)
-- Credits used (Codex Usage panel):
+- Credits used (Codex Usage panel): event credit balance unchanged after the build; usage appears to have come from the included plan allowance
 - Tests passing at the end: 12 (before QA additions)
