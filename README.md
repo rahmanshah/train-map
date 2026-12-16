@@ -1,0 +1,57 @@
+# Finland Live Train Map
+
+A web map showing trains in Finland in near real time, with a 3-step "Find my train" search.
+Built as an experiment in orchestrating several AI agents (Codex) on one small project.
+
+**Status:** starter scaffold. The shared contract, data parser, fixtures and specs are in place; the map, panels and search are built by the agents. See `DECISIONS.md` for how the build went.
+
+## What it does
+- Shows every running train as a dot on a Leaflet map, refreshed about every 10 seconds.
+- Dots are colored by speed; trains with old position reports are dimmed.
+- Side panel: how many trains are running, how many are moving, the fastest train right now.
+- **Find my train in 3 steps:** 1 choose where you are leaving from, 2 choose where you are going, 3 pick a train from the list. Shows times, delays and a stop-by-stop timeline. Details in `SEARCH.md`.
+
+"Near real time" means the data is a few seconds old at the source and the app polls every 10 seconds, so expect 10 to 30 seconds of delay. It is not a live stream.
+
+## Run it
+You need Node.js 22.12 or newer (check with `node -v`).
+
+```
+npm install
+npm test          # unit tests against real data fixtures
+npm run dev       # start the app, then open the address it prints
+npm run build     # type-check and production build
+npm run fixture   # refresh the saved data in fixtures/ from the live API
+```
+
+Open the app with `?offline=1` at the end of the address to run from the saved fixture instead of the live API.
+
+## How it works
+- Data: the Fintraffic Digitraffic rail API (`rata.digitraffic.fi`). The dev server proxies `/api` to it, adds the `Digitraffic-User` header and avoids browser CORS problems. The API requires gzip, which browsers and Node send automatically.
+- Positions come from `/api/v1/train-locations.geojson/latest`. Stations and journeys for the search come from `/api/v1/metadata/stations` and `/api/v1/live-trains/station/{from}/{to}`.
+- Stack: Vite, TypeScript, Leaflet, Vitest. No framework, no database, no login.
+
+```
+src/types.ts        shared contract (Train, Station, Journey)
+src/data/           fetching, parsing and polling live positions
+src/map/            Leaflet map and markers
+src/panels/         stats panel and filters
+src/search/         the 3-step Find my train panel
+src/main.ts         wires the pieces together
+tests/              tests that run against fixtures/
+fixtures/           saved real API responses for offline work and tests
+```
+
+## Project docs
+| File | What it is |
+|------|------------|
+| `SPEC.md` | build plan, task split, acceptance criteria, timeline |
+| `SEARCH.md` | UX and data details for the 3-step search |
+| `AGENTS.md` | rules every coding agent follows |
+| `REVIEW.md` | merge gates and the reviewer checklist |
+| `DECISIONS.md` | what was delegated, what went wrong, what a human fixed |
+
+## Data source and credit
+Train data: Source: Fintraffic / digitraffic.fi, licence CC 4.0 BY.
+Map tiles and data: map provider credit is shown on the map itself (OpenStreetMap contributors where applicable).
+This project is not affiliated with Fintraffic, VR or HSL.
