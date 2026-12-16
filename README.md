@@ -3,7 +3,7 @@
 A web map showing trains in Finland in near real time, with a 3-step "Find my train" search.
 Built as an experiment in orchestrating several AI agents (Codex) on one small project.
 
-**Status:** starter scaffold. The shared contract, data parser, fixtures and specs are in place; the map, panels and search are built by the agents. See `DECISIONS.md` for how the build went.
+**Status:** working prototype. Live train map with stats panel and filters, plus a 3-step "Find my train" search with a stop-by-stop timeline. Built by four parallel Codex agents (data, map, insights, search) with human review; see `DECISIONS.md`.
 
 ## What it does
 - Shows every running train as a dot on a Leaflet map, refreshed about every 10 seconds.
