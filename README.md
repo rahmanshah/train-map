@@ -5,6 +5,8 @@ Built as an experiment in orchestrating several AI agents (Codex) on one small p
 
 **Status:** working prototype. Live train map with stats panel and filters, plus a 3-step "Find my train" search with a stop-by-stop timeline. Built by four parallel Codex agents (data, map, insights, search) with human review; see `DECISIONS.md`.
 
+![Screenshot of the live train map and Find my train search](docs/screenshot.png)
+
 ## What it does
 - Shows every running train as a dot on a Leaflet map, refreshed about every 10 seconds.
 - Dots are colored by speed; trains with old position reports are dimmed.
