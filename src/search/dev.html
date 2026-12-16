@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Find my train · panel preview</title>
+<style>html,body{height:100%;margin:0;background:#e8eef0;font-family:system-ui}.preview{height:100%;display:flex}.map-placeholder{flex:1;display:grid;place-items:center;color:#607483;background:linear-gradient(135deg,#dce8e7,#f3f5ef)}@media(max-width:600px){.map-placeholder{height:45vh}}</style></head>
+<body><main class="preview"><div id="search"></div><div class="map-placeholder">Map preview area · map actions are logged in the console</div></main>
+<script type="module">
+import { mountSearchPanel } from './index.ts';
+mountSearchPanel(document.querySelector('#search'), {
+  onStationPicked: station => console.log('focusStation', station),
+  onJourneyPicked: (journey, from, to) => console.log('showRoute / focusTrain', journey, from, to),
+  onReset: () => console.log('clearRoute'),
+  focusPoint: (lat, lon) => console.log('focusPoint', lat, lon),
+  showRoute: (from, to) => console.log('showRoute', from, to),
+  clearRoute: () => console.log('clearRoute')
+});
+</script></body></html>
