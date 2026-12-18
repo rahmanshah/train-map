@@ -28,6 +28,12 @@ npm run fixture   # refresh the saved data in fixtures/ from the live API
 
 Open the app with `?offline=1` at the end of the address to run from the saved fixture instead of the live API.
 
+## Deploy
+
+Set `VITE_API_BASE=https://rata.digitraffic.fi` in your static hosting build environment, then run `npm run build`. Publish the `dist/` directory. Vite embeds the variable at build time, so rebuild after changing it. Copy `.env.example` to `.env.local` for a local production build with this setting. Leave it empty for `npm run dev` to use the Vite proxy.
+
+The static host must serve the built files and the browser must be able to reach the Digitraffic API and OpenStreetMap tiles. If live positions cannot be loaded, the map displays saved demo positions with a notice and retries automatically.
+
 ## How it works
 - Data: the Fintraffic Digitraffic rail API (`rata.digitraffic.fi`). The dev server proxies `/api` to it, adds the `Digitraffic-User` header and avoids browser CORS problems. The API requires gzip, which browsers and Node send automatically.
 - Positions come from `/api/v1/train-locations.geojson/latest`. Stations and journeys for the search come from `/api/v1/metadata/stations` and `/api/v1/live-trains/station/{from}/{to}`.

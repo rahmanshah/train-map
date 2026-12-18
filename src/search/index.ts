@@ -1,5 +1,6 @@
 import type { Journey, Station } from "../types";
 import { loadJourneys, loadStations, matchStations, formatTrainTime } from "./data";
+import { onTrainSourceChange } from "../data";
 import "./search.css";
 
 export type SearchHandlers = {
@@ -13,7 +14,7 @@ export type SearchHandlers = {
 export function mountSearchPanel(container: HTMLElement, handlers: SearchHandlers): void {
   let stations: Station[]=[]; let from: Station|undefined, to: Station|undefined;
   let step=1, query="", journeys: Journey[]=[]; let loading=false, error="", selected: Journey|undefined;
-  let activeIndex=0, live = false;
+  let activeIndex=0, live = false, offline = false;
   container.classList.add("search-panel");
   const render=() => {
     const progress=[1,2,3].map(n=>`<button class="step ${n===step?"current":""}" data-step="${n}" aria-current="${n===step?"step":"false"}"><span>${n<step?"✓":n}</span><b>${n===1&&from?escape(from.name):n===2&&to?escape(to.name):n===3?"Train":"Step " + n}</b></button>`).join("");
@@ -32,7 +33,7 @@ export function mountSearchPanel(container: HTMLElement, handlers: SearchHandler
       body=`<h2>Choose your train</h2><p class="route-title">${heading}</p>`+
         (loading?`<p class="state"><span class="spinner"></span>Looking for trains…</p>`:error?`<div class="state error">Couldn't reach the train service. Check your connection.<button data-retry>Try again</button></div>`:journeys.length?`<div class="journeys">${journeys.slice(0,8).map(j=>`<button class="journey" data-journey="${journeys.indexOf(j)}"><span class="times">${formatTrainTime(j.departsAt)} → ${formatTrainTime(j.arrivesAt)}</span><b>${escape(j.label)}</b><span class="track">${j.track?`Track ${escape(j.track)}`:""}</span>${badge(j)}<small>${Date.parse(j.departsAt)>Date.now()?`in ${Math.max(1,Math.round((Date.parse(j.departsAt)-Date.now())/60000))} min`:"On its way"}</small></button>`).join("")}</div>`:`<div class="state">No direct trains between ${escape(from!.name)} and ${escape(to!.name)} in the next 24 hours.<div><button data-edit="2">Change destination</button><button data-swap>Swap direction</button></div></div>`);
     }
-    container.innerHTML=`<header class="search-head"><div class="eyebrow">FINLAND RAIL</div><div class="head-row"><h1>Find my train</h1><button class="reset" data-reset>Start over</button></div><div class="progress">${progress}</div><p class="step-count">Step ${step} of 3</p></header>${card}<section class="search-body">${body}</section>`;
+    container.innerHTML=`<header class="search-head"><div class="eyebrow">FINLAND RAIL</div><div class="head-row"><h1>Find my train</h1><button class="reset" data-reset>Start over</button></div><div class="progress">${progress}</div><p class="step-count">Step ${step} of 3</p><p style="font-size: 0.8rem; color: #445963">Source: Fintraffic / digitraffic.fi, license CC 4.0 BY</p>${offline?'<p role="status">Live positions are unavailable. Showing saved demo positions. We’ll retry automatically.</p>':""}</header>${card}<section class="search-body">${body}</section>`;
     const input=container.querySelector<HTMLInputElement>("#station-query"); if(input && !currentFocus) { input.focus(); currentFocus=true; }
   };
   let currentFocus=false;
@@ -53,6 +54,7 @@ export function mountSearchPanel(container: HTMLElement, handlers: SearchHandler
   });
   void loadStations().then(list=>{stations=list;render();});
   render();
+  onTrainSourceChange(source => { const next = source === "offline"; if (next !== offline) { offline = next; render(); } });
 }
 function badge(j:Journey):string {return j.cancelled?`<span class="badge cancelled">Cancelled</span>`:j.delayMinutes>0?`<span class="badge late">+${j.delayMinutes} min</span>`:`<span class="badge on-time">● On time</span>`;}
 function escape(s:string):string{return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));}

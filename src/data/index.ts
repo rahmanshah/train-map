@@ -1,6 +1,23 @@
 import fixture from "../../fixtures/locations.json";
 import { LOCATIONS_URL, POLL_INTERVAL_MS, type Train } from "../types";
 import { parseLocations } from "./normalize";
+import { apiUrl } from "../config";
+
+type TrainSource = "loading" | "live" | "offline";
+let trainSource: TrainSource = "loading";
+const sourceListeners = new Set<(source: TrainSource) => void>();
+
+export function onTrainSourceChange(listener: (source: TrainSource) => void): () => void {
+  sourceListeners.add(listener);
+  listener(trainSource);
+  return () => { sourceListeners.delete(listener); };
+}
+
+function setTrainSource(source: TrainSource): void {
+  if (source === trainSource) return;
+  trainSource = source;
+  for (const listener of sourceListeners) listener(source);
+}
 
 const previousPositions = new Map<string, Pick<Train, "lat" | "lon">>();
 
@@ -44,13 +61,19 @@ function addHeadings(trains: Train[]): Train[] {
 }
 
 export async function getTrains(): Promise<Train[]> {
-  if (offlineRequested()) return addHeadings(withOfflineMovement());
+  if (offlineRequested()) {
+    setTrainSource("offline");
+    return addHeadings(withOfflineMovement());
+  }
 
   try {
-    const response = await fetch(LOCATIONS_URL);
+    const response = await fetch(apiUrl(LOCATIONS_URL));
     if (!response.ok) throw new Error(`Train locations request failed (${response.status})`);
-    return addHeadings(parseLocations(await response.json()));
+    const trains = addHeadings(parseLocations(await response.json()));
+    setTrainSource("live");
+    return trains;
   } catch {
+    setTrainSource("offline");
     return addHeadings(withOfflineMovement());
   }
 }

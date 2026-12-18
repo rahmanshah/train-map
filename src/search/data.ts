@@ -2,6 +2,7 @@ import type { Journey, JourneyStop, Station } from "../types";
 import { STATIONS_URL, journeysUrl } from "../types";
 import stationsFixture from "../../fixtures/stations.json";
 import journeysFixture from "../../fixtures/journeys-HKI-TPE.json";
+import { apiUrl } from "../config";
 
 type StationRow = { stationName: string; stationShortCode: string; latitude: number; longitude: number; passengerTraffic: boolean };
 type TimetableRow = { type: string; stationShortCode: string; scheduledTime: string; liveEstimateTime?: string; differenceInMinutes?: number; commercialTrack?: string; commercialStop?: boolean; cancelled?: boolean };
@@ -27,7 +28,7 @@ export function matchStations(stations: Station[], query: string, excludeCode?: 
     .sort((a,b) => a.rank-b.rank || a.index-b.index).slice(0,limit).map(x => x.station);
 }
 export function loadStations(): Promise<Station[]> {
-  if (!stationsPromise) stationsPromise = fetch(STATIONS_URL).then(r => { if (!r.ok) throw new Error("Station service unavailable"); return r.json(); })
+  if (!stationsPromise) stationsPromise = fetch(apiUrl(STATIONS_URL)).then(r => { if (!r.ok) throw new Error("Station service unavailable"); return r.json(); })
     .then(rows => parseStations(rows as StationRow[])).catch(() => parseStations(stationsFixture as StationRow[]));
   return stationsPromise;
 }
@@ -71,7 +72,7 @@ export { parseJourneys };
 export function loadJourneys(from: Station, to: Station, stations: Station[]): Promise<Journey[]> {
   const key=`${from.code}:${to.code}`, existing=journeyCache.get(key);
   if (existing && Date.now()-existing.at < 30_000) return existing.promise;
-  const promise=fetch(journeysUrl(from.code,to.code)).then(r=>{if(!r.ok)throw new Error("Train service unavailable");return r.json();})
+  const promise=fetch(apiUrl(journeysUrl(from.code,to.code))).then(r=>{if(!r.ok)throw new Error("Train service unavailable");return r.json();})
     .then(rows=>parseJourneys(rows as TrainRow[],from,to,stations)).catch(() => {
       if (from.code === "HKI" && to.code === "TPE") return parseJourneys(journeysFixture as TrainRow[],from,to,stations);
       throw new Error("Train service unavailable");
