@@ -63,7 +63,7 @@ Search (see `SEARCH.md`):
 ### Search agent (`src/search/`)
 - Build the 3-step "Find my train" panel exactly as described in `SEARCH.md` (UX, states, layout, stops timeline, data, contract).
 - Owns the station list, the matching logic (accent-insensitive), the journey fetch and parsing, and the panel UI.
-- Uses `Station` and `Journey` from `src/types.ts`. Calls only `/api/...` through the proxy; fixtures for offline work.
+- Uses `Station` and `Journey` from `src/types.ts`. In local development (`npm run dev`), Vite proxies `/api` to `rata.digitraffic.fi`. The deployed site calls Digitraffic directly using `VITE_API_BASE=https://rata.digitraffic.fi`. Fixtures support offline work.
 - Does NOT edit `src/map/`. It calls the map through the handlers wired in `main.ts`.
 
 ### QA agent (`tests/`, README)
@@ -92,8 +92,8 @@ Search (see `SEARCH.md`):
 - Time-lapse replay of the last hour.
 
 ## Shipping
-- Demo from `npm run dev`, or `npm run build && npm run preview` (Vite preview reuses the `/api` proxy).
-- A plain static host (GitHub Pages, Netlify and similar) would NOT have the proxy, so the browser would call Digitraffic directly. That only works if Digitraffic allows it from the browser (CORS). Test before promising a public link.
+- Demo locally from `npm run dev`, or build and preview with `npm run build && npm run preview`. In local development (`npm run dev`), Vite proxies `/api` to `rata.digitraffic.fi`.
+- The deployed static site calls Digitraffic directly using `VITE_API_BASE=https://rata.digitraffic.fi`. Set it at build time and verify the deployed site can load live data.
 
 ## Lifecycle notes
 - Keep `DECISIONS.md` up to date as you go: what you delegated, what broke, where you stepped in.

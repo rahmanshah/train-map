@@ -84,7 +84,10 @@ Shown after the user taps a train in step 3. Same idea as the HSL "Stops" list, 
 - Tapping a stop flies the map to that station.
 - No extra API call: the stops come from the same `timeTableRows` the journey list was built from. The `Journey` type carries them in `stops`.
 
-## Data (Digitraffic rail API, all calls go through the `/api` proxy)
+## Data (Digitraffic rail API)
+
+In local development (`npm run dev`), Vite proxies `/api` to `rata.digitraffic.fi`.
+The deployed site calls Digitraffic directly using `VITE_API_BASE=https://rata.digitraffic.fi`.
 
 Checked against the real fixtures on 2026-12-16: station fields (`stationName`, `stationShortCode`, `latitude`, `longitude`, `passengerTraffic`) and the train fields (`trainNumber`, `departureDate`, `trainType`, `commuterLineID`, `trainCategory`, `cancelled`, `timeTableRows[]` with `type`, `stationShortCode`, `scheduledTime`, `commercialTrack`, `commercialStop`, `cancelled`) exist as described. Still only from third-party docs: the exact shape of `liveEstimateTime` and `differenceInMinutes`, because they were missing on the train we looked at (see gotchas). Look at `fixtures/journeys-HKI-TPE.json` before relying on them.
 
@@ -104,7 +107,7 @@ Checked against the real fixtures on 2026-12-16: station fields (`stationName`, 
 | Time and delay per train | `timeTableRows[]` of each train | Take the row where `stationShortCode` = from and `type` = `DEPARTURE`; the row where it = to and `type` = `ARRIVAL`; ignore every row outside that range. Fields: `scheduledTime` (UTC), `liveEstimateTime` and `differenceInMinutes` (both optional), `commercialTrack` (optional), `cancelled`. |
 | Train label | train object | `trainType`, `commuterLineID`, `trainNumber`. Label: non-empty commuter line ID (for example "Commuter P"), else `trainType + " " + trainNumber` (for example "S 39"). |
 
-Rules: send no custom headers from browser code (the proxy adds `Digitraffic-User`); gzip is automatic; responses are cached for about 30 s on the server, so do not refetch journeys more often than every 30 s; only fetch journeys after both stations are chosen. Anonymous callers are limited to about 60 requests a minute.
+Rules: send no custom headers from browser code. The local Vite server adds `Digitraffic-User`. Gzip is automatic. Responses are cached for about 30 s on the server, so do not refetch journeys more often than every 30 s. Only fetch journeys after both stations are chosen. Anonymous callers are limited to about 60 requests a minute.
 
 Types and constants are in `src/types.ts` (`Station`, `Journey`, `STATIONS_URL`, `journeysUrl`).
 Fixtures: `npm run fixture` saves `fixtures/stations.json` and `fixtures/journeys-HKI-TPE.json`. Build and test against them.

@@ -25,9 +25,9 @@ If you need a change to `src/types.ts`, say so in your report instead of editing
 - `src/data/normalize.ts` already turns the API response into `Train[]`. Reuse it.
 
 ## Digitraffic facts (verified against fixtures/locations.json)
-- Endpoint in the browser: `/api/v1/train-locations.geojson/latest` (Vite proxies it to rata.digitraffic.fi).
+- The locations endpoint is `/api/v1/train-locations.geojson/latest`. In local development (`npm run dev`), Vite proxies `/api` to `rata.digitraffic.fi`. The deployed site calls Digitraffic directly using `VITE_API_BASE=https://rata.digitraffic.fi`.
 - The API REQUIRES gzip. Use normal `fetch` (browsers and Node send it automatically). Never strip headers.
-- Do NOT add custom headers in browser code (it triggers a CORS preflight). The proxy adds `Digitraffic-User`.
+- Do NOT add custom headers in browser code (it triggers a CORS preflight). The local Vite server adds `Digitraffic-User`.
 - GeoJSON coordinates are `[lon, lat]`. Leaflet wants `[lat, lon]`. This is the #1 bug source.
 - Response has NO heading, train type, line or delay. Only: position, speed, trainNumber, departureDate, timestamp.
   Compute heading from the previous poll's position. Anything needing more data is a stretch goal.
@@ -46,5 +46,5 @@ If you need a change to `src/types.ts`, say so in your report instead of editing
 - Work offline against `fixtures/locations.json` when you can. Do not hammer the live API while developing.
 - Run `npm test` before you report done. Failing tests means not done.
 - Keep changes small and focused. No new dependencies unless your task cannot be done without one; say why.
-- No secrets, no API keys, nothing leaves the browser except calls to `/api/...`.
+- No secrets, no API keys. Digitraffic requests use `/api/...` locally and the configured API base in deployment.
 - When done, reply with: what you built, files changed, how to verify, anything you could not finish.

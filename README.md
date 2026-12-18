@@ -1,6 +1,9 @@
 # Finland Live Train Map
 
 A web map showing trains in Finland in near real time, with a 3-step "Find my train" search.
+
+**Live demo:** https://train-map-j8vx.onrender.com
+
 Built as an experiment in orchestrating several AI agents (Codex) on one small project.
 
 **Status:** working prototype. Live train map with stats panel and filters, plus a 3-step "Find my train" search with a stop-by-stop timeline. Built by four parallel Codex agents (data, map, insights, search) with human review; see `DECISIONS.md`.
@@ -30,12 +33,20 @@ Open the app with `?offline=1` at the end of the address to run from the saved f
 
 ## Deploy
 
-Set `VITE_API_BASE=https://rata.digitraffic.fi` in your static hosting build environment, then run `npm run build`. Publish the `dist/` directory. Vite embeds the variable at build time, so rebuild after changing it. Copy `.env.example` to `.env.local` for a local production build with this setting. Leave it empty for `npm run dev` to use the Vite proxy.
+The site is hosted as a Render Static Site and auto-deploys on push to `main`.
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm ci && npm run build` |
+| Publish directory | `dist` |
+| Environment variables | `VITE_API_BASE=https://rata.digitraffic.fi`, `NODE_VERSION=22` |
+
+Vite embeds the API base at build time, so rebuild after changing it. Copy `.env.example` to `.env.local` for a local production build with this setting. Leave the API base empty for local development.
 
 The static host must serve the built files and the browser must be able to reach the Digitraffic API and OpenStreetMap tiles. If live positions cannot be loaded, the map displays saved demo positions with a notice and retries automatically.
 
 ## How it works
-- Data: the Fintraffic Digitraffic rail API (`rata.digitraffic.fi`). The dev server proxies `/api` to it, adds the `Digitraffic-User` header and avoids browser CORS problems. The API requires gzip, which browsers and Node send automatically.
+- Data comes from the Fintraffic Digitraffic rail API. In local development (`npm run dev`), Vite proxies `/api` to `rata.digitraffic.fi`. The deployed site calls Digitraffic directly using `VITE_API_BASE=https://rata.digitraffic.fi`. The API requires gzip, which browsers and Node send automatically.
 - Positions come from `/api/v1/train-locations.geojson/latest`. Stations and journeys for the search come from `/api/v1/metadata/stations` and `/api/v1/live-trains/station/{from}/{to}`.
 - Stack: Vite, TypeScript, Leaflet, Vitest. No framework, no database, no login.
 
